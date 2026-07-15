@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+
+build/
+dist/
+
+*.log
+config.json
+phdownloader_native_host.json

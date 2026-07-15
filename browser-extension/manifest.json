@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "PH Downloader Link Menu",
+  "description": "Adds a link context menu item that sends URLs to PH Downloader.",
+  "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwnMbwlHiLBlEDhyobCwNyhxZNSgY0IA3ISTe68cOJxYi5mKBQh1h/6kDttaoKYAgdVspYP90CPGN7jthiKv5Xhd9AxXKIHUbwHrsoKaXrdaDp68MG2vsxsezFR/+hHDbpJewFThiQxzeQ96+LEB+QZgu3+Q1zdXCYop41Gz5NeuaGaaExKoEFDF1ziRIcg9LYDoKGjUXnO8Lnl1LFTpkerTgwbuhqIAYkElyvLOKcxw+xpgfpc50qHhLltI3FJfeJN72WvrH6hwWJA7bNGWNjG9ZgHhT8hThRCE5ksZ+3A4pe3xZ+HcfNKodmXSbdV/TdoZ9LZ8kfpsxORkpW/WH2wIDAQAB",
+  "permissions": [
+    "contextMenus",
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
