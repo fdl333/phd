@@ -1,3 +1,9 @@
+"""Command-line downloader used as a simple non-GUI entry point.
+
+The Tkinter app is the normal user interface, but this module keeps the shared
+yt-dlp defaults and provides a small CLI for testing or batch use.
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -12,6 +18,7 @@ DEFAULT_FORMAT = "best[ext=mp4][vcodec!=none][acodec!=none]/best[vcodec!=none][a
 
 
 def read_urls(urls: Iterable[str], file_path: Path | None) -> list[str]:
+    """Build one clean download queue from command-line URLs and an optional file."""
     queue: list[str] = []
 
     for url in urls:
@@ -32,18 +39,23 @@ def read_urls(urls: Iterable[str], file_path: Path | None) -> list[str]:
 
 
 class QueueProgress:
+    """Translate yt-dlp progress-hook dictionaries into a tqdm progress bar."""
+
     def __init__(self, tqdm_module):
+        """Keep tqdm injectable so the dependency is only imported when the CLI runs."""
         self._tqdm_module = tqdm_module
         self._bar = None
         self._last_downloaded = 0
 
     def close(self) -> None:
+        """Close the current progress bar and reset byte accounting."""
         if self._bar is not None:
             self._bar.close()
             self._bar = None
         self._last_downloaded = 0
 
     def hook(self, data: dict) -> None:
+        """Receive progress events from yt-dlp and update the terminal display."""
         status = data.get("status")
 
         if status == "downloading":
@@ -92,6 +104,7 @@ class QueueProgress:
 
 
 def download_queue(urls: list[str], output_dir: Path, cookies: Path | None) -> int:
+    """Download every URL in order and return a process-style exit code."""
     try:
         import yt_dlp
         import tqdm
@@ -139,6 +152,7 @@ def download_queue(urls: list[str], output_dir: Path, cookies: Path | None) -> i
 
 
 def parse_args() -> argparse.Namespace:
+    """Parse CLI flags without starting any downloads."""
     parser = argparse.ArgumentParser(
         description=(
             "Queue video downloads from supported URLs into a local folder. "
@@ -168,6 +182,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    """CLI entry point: parse input, validate URLs, then run the queue."""
     args = parse_args()
 
     try:

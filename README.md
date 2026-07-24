@@ -38,6 +38,23 @@ powershell -ExecutionPolicy Bypass -File .\install_browser_context_menu.ps1
 
 See `BROWSER_CONTEXT_MENU.md` for the browser setup steps.
 
+## Windows installer
+
+Build the frozen app and installer:
+
+```powershell
+pyinstaller --clean -y "PH Downloader.spec"
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "installer\PHDownloader.iss"
+```
+
+The setup program is written to:
+
+```text
+installer\output\PHDownloaderSetup-1.0.0.exe
+```
+
+The installer copies both `PH Downloader.exe` and `PHDownloaderHost.exe`, installs the browser-extension folder, and registers the `phdownloader://` protocol plus the Chrome/Opera native messaging host for the current Windows user.
+
 ## Download one video
 
 ```powershell

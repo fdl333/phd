@@ -1,3 +1,10 @@
+"""Native messaging host used by the Chrome/Opera context-menu extension.
+
+The browser extension launches this process with a URL. This host then either
+sends the URL to the already-running GUI over localhost, or starts the GUI and
+passes the URL on the command line.
+"""
+
 from __future__ import annotations
 
 import json
@@ -14,16 +21,19 @@ BRIDGE_PORT = 49273
 
 
 def app_dir() -> Path:
+    """Return the folder containing the frozen EXE or the source files."""
     return Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 
 
 def gui_exe() -> Path:
+    """Return the GUI target appropriate for frozen and source-tree runs."""
     if getattr(sys, "frozen", False):
         return app_dir() / "PH Downloader.exe"
     return app_dir() / "ph_gui.py"
 
 
 def read_message() -> dict | None:
+    """Read one length-prefixed JSON message from browser native messaging."""
     raw_length = sys.stdin.buffer.read(4)
     if len(raw_length) == 0:
         return None
@@ -42,6 +52,7 @@ def read_message() -> dict | None:
 
 
 def write_message(message: dict) -> None:
+    """Write one length-prefixed JSON response back to the browser extension."""
     encoded = json.dumps(message).encode("utf-8")
     sys.stdout.buffer.write(struct.pack("<I", len(encoded)))
     sys.stdout.buffer.write(encoded)
@@ -49,6 +60,7 @@ def write_message(message: dict) -> None:
 
 
 def send_to_running_app(url: str) -> bool:
+    """Try to enqueue a URL in an already-running GUI instance."""
     try:
         with socket.create_connection((BRIDGE_HOST, BRIDGE_PORT), timeout=0.5) as client:
             payload = json.dumps({"type": "enqueue_urls", "urls": [url]}).encode("utf-8")
@@ -59,6 +71,7 @@ def send_to_running_app(url: str) -> bool:
 
 
 def start_app(url: str) -> None:
+    """Start the GUI and hand it the URL that came from the browser."""
     target = gui_exe()
     if getattr(sys, "frozen", False):
         subprocess.Popen([str(target), url], cwd=str(app_dir()), close_fds=True)
@@ -68,6 +81,7 @@ def start_app(url: str) -> None:
 
 
 def enqueue_url(url: str) -> bool:
+    """Prefer reusing the existing GUI; launch a new one only if needed."""
     if send_to_running_app(url):
         return True
 
@@ -76,6 +90,7 @@ def enqueue_url(url: str) -> bool:
 
 
 def main() -> int:
+    """Native-host entry point called by Chrome or Opera."""
     try:
         message = read_message()
         if not message:
